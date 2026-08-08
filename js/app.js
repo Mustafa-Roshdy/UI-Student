@@ -14,6 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setupForms();
 
+    setupConfirmModal();
+
     showSkeletons();
 
     loadData();
@@ -865,8 +867,9 @@ async function deleteCourse(id) {
 
 
     const confirmed =
-        confirm(
-            `Delete "${course.name}"?`
+        await showConfirmModal(
+            `Delete "${course.name}"? This will remove the course and unenroll its students.`,
+            { title: "Delete course", confirmText: "Delete course" }
         );
 
 
@@ -1420,8 +1423,9 @@ async function deleteStudent(id) {
 
 
     const confirmed =
-        confirm(
-            `Delete "${student.name}"?`
+        await showConfirmModal(
+            `Delete "${student.name}"? This will remove them from the roster.`,
+            { title: "Delete student", confirmText: "Delete student" }
         );
 
 
@@ -1454,6 +1458,86 @@ async function deleteStudent(id) {
         showToast(error.message, "error");
 
     }
+
+}
+
+
+// ==========================================
+// CONFIRM MODAL
+// ==========================================
+
+let confirmResolve = null;
+
+
+function showConfirmModal(message, options = {}) {
+
+    const {
+        title = "Delete item",
+        confirmText = "Delete"
+    } = options;
+
+
+    document.getElementById(
+        "confirm-title"
+    ).textContent = title;
+
+
+    document.getElementById(
+        "confirm-message"
+    ).textContent = message;
+
+
+    document.getElementById(
+        "confirm-confirm-button"
+    ).textContent = confirmText;
+
+
+    document
+        .getElementById("confirm-modal")
+        .classList.add("show");
+
+
+    return new Promise(resolve => {
+        confirmResolve = resolve;
+    });
+
+}
+
+
+function resolveConfirmModal(result) {
+
+    document
+        .getElementById("confirm-modal")
+        .classList.remove("show");
+
+
+    if (confirmResolve) {
+
+        confirmResolve(result);
+
+        confirmResolve = null;
+
+    }
+
+}
+
+
+function setupConfirmModal() {
+
+    document
+        .getElementById("confirm-cancel-button")
+        .addEventListener(
+            "click",
+            () => resolveConfirmModal(false)
+        );
+
+
+    document
+        .getElementById("confirm-confirm-button")
+        .addEventListener(
+            "click",
+            () => resolveConfirmModal(true)
+        );
 
 }
 
@@ -1492,9 +1576,11 @@ function setupForms() {
                         event.target === modal
                     ) {
 
-                        modal.classList.remove(
-                            "show"
-                        );
+                        if (modal.id === "confirm-modal") {
+                            resolveConfirmModal(false);
+                        } else {
+                            modal.classList.remove("show");
+                        }
 
                     }
 
@@ -1508,10 +1594,21 @@ function setupForms() {
 
         if (event.key === "Escape") {
 
+            const confirmModal =
+                document.getElementById("confirm-modal");
+
+            if (confirmModal.classList.contains("show")) {
+                resolveConfirmModal(false);
+            }
+
             document
                 .querySelectorAll(".modal.show")
                 .forEach(modal => {
-                    modal.classList.remove("show");
+
+                    if (modal.id !== "confirm-modal") {
+                        modal.classList.remove("show");
+                    }
+
                 });
 
         }
