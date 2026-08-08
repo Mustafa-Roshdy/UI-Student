@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EduManage — Student Management System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">S</div>
+
+                <div>
+                    <h2>EduManage</h2>
+                    <span>Student System</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <button class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">⌂</span>
+                    <span class="nav-label">Dashboard</span>
+                </button>
+
+                <button class="nav-item" data-page="courses">
+                    <span class="nav-icon">▣</span>
+                    <span class="nav-label">Courses</span>
+                </button>
+
+                <button class="nav-item" data-page="students">
+                    <span class="nav-icon">♙</span>
+                    <span class="nav-label">Students</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>FastAPI</span>
+                <span class="dot">•</span>
+                <span>SQLAlchemy</span>
+            </div>
+
+        </aside>
+
+
+        <!-- Main -->
+        <main class="main">
+
+            <!-- Header -->
+            <header class="header">
+
+                <div>
+                    <p class="eyebrow" id="page-eyebrow">Overview</p>
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-description">
+                        Overview of your student management system
+                    </p>
+                </div>
+
+                <div class="header-actions">
+
+                    <!-- <button
+                        class="primary-button"
+                        id="header-add-button">
+                        + Add Course
+                    </button> -->
+
+                </div>
+
+            </header>
+
+
+            <!-- Dashboard -->
+            <section
+                id="dashboard-page"
+                class="page active-page">
+
+                <div class="stats">
+
+                    <div class="stat-card" style="--i:0">
+                        <div class="stat-icon">C</div>
+                        <div>
+                            <span>Total Courses</span>
+                            <strong id="total-courses">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" style="--i:1">
+                        <div class="stat-icon">S</div>
+                        <div>
+                            <span>Total Students</span>
+                            <strong id="total-students">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" style="--i:2">
+                        <div class="stat-icon">G</div>
+                        <div>
+                            <span>Average GPA</span>
+                            <strong id="average-gpa">0.00</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h2>Recent Courses</h2>
+                                <p>Your available courses</p>
+                            </div>
+                            <button class="text-button" onclick="showPage('courses')">View all</button>
+                        </div>
+
+                        <div id="dashboard-courses" class="course-preview"></div>
+
+                    </div>
+
+
+                    <div class="panel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h2>Recent Students</h2>
+                                <p>Recently added students</p>
+                            </div>
+                            <button class="text-button" onclick="showPage('students')">View all</button>
+                        </div>
+
+                        <div id="dashboard-students"></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Courses -->
+            <section
+                id="courses-page"
+                class="page">
+
+                <div class="section-toolbar">
+                    <!-- <div>
+                        <h2>Courses</h2>
+                        <p>Manage your courses and enrolled students</p>
+                    </div> -->
+                    <button class="primary-button" onclick="openCourseModal()">+ Add Course</button>
+                </div>
+
+                <div id="courses-container" class="course-grid"></div>
+
+            </section>
+
+
+            <!-- Students -->
+            <section
+                id="students-page"
+                class="page">
+
+                <div class="section-toolbar">
+                    <!-- <div>
+                        <h2>Students</h2>
+                        <p>Manage students and their courses</p>
+                    </div> -->
+                    <button class="primary-button" onclick="openStudentModal()">+ Add Student</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>GPA</th>
+                                <th>Course</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- Course Modal -->
+    <div id="course-modal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="course-modal-title">Add Course</h2>
+                    <p>Enter course information</p>
+                </div>
+                <button class="close-button" onclick="closeCourseModal()">×</button>
+            </div>
+
+            <form id="course-form">
+                <input type="hidden" id="course-id">
+
+                <div class="form-group">
+                    <label for="course-name">Course name</label>
+                    <input id="course-name" type="text" placeholder="e.g. Python" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" onclick="closeCourseModal()">Cancel</button>
+                    <button type="submit" class="primary-button">Save Course</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- Student Modal -->
+    <div id="student-modal" class="modal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="student-modal-title">Add Student</h2>
+                    <p>Enter student information</p>
+                </div>
+                <button class="close-button" onclick="closeStudentModal()">×</button>
+            </div>
+
+            <form id="student-form">
+                <input type="hidden" id="student-id">
+
+                <div class="form-group">
+                    <label for="student-name">Name</label>
+                    <input id="student-name" type="text" placeholder="Student name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-email">Email</label>
+                    <input id="student-email" type="email" placeholder="student@example.com" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="student-gpa">GPA</label>
+                        <input id="student-gpa" type="number" min="0" max="4" step="0.01" placeholder="3.50" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="student-course">Course</label>
+                        <select id="student-course" required>
+                            <option value="">Select course</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" onclick="closeStudentModal()">Cancel</button>
+                    <button type="submit" class="primary-button">Save Student</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- Course Roster Modal -->
+    <div id="course-roster-modal" class="modal">
+        <div class="modal-content modal-content-wide">
+
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow" id="course-roster-eyebrow">Roster</p>
+                    <h2 id="course-roster-title">Course</h2>
+                    <p id="course-roster-subtitle">Students enrolled in this course</p>
+                </div>
+                <button class="close-button" onclick="closeCourseRoster()">×</button>
+            </div>
+
+            <div class="table-container roster-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>GPA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="course-roster-table"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" onclick="closeCourseRoster()">Close</button>
+                <button type="button" class="primary-button" id="course-roster-add-button">+ Add Student</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>
