@@ -1,0 +1,23 @@
+{
+  "name": "student-ui",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Mustafa-Roshdy/UI-Student#readme",
+  "bugs": {
+    "url": "https://github.com/Mustafa-Roshdy/UI-Student/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mustafa-Roshdy/UI-Student.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}
